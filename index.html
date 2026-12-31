@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Engineer Daily Learning Calendar 2027 — A calm, beginner-friendly 2-hour/day personal learning platform with 300 structured lessons." />
+  <title>AI Engineer 2027 — Personal Learning Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2027.6" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar / Mobile Drawer -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">AI</div>
+        <div class="brand-copy">
+          <div class="brand-name">AI Engineer</div>
+          <div class="brand-year">2027 · 2 hrs/day</div>
+        </div>
+        <button class="sidebar-close" id="sidebarCloseBtn" type="button" aria-label="Close menu">✕</button>
+      </div>
+
+      <!-- Current Active Lesson Mini Pill -->
+      <div class="sidebar-lesson-chip" id="sidebarLessonChip">
+        <span class="slc-label">Active Lesson</span>
+        <strong class="slc-title" id="sidebarActiveTitle">Day 1 · Loading…</strong>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <div class="nav-group-label">Overview</div>
+        <button type="button" class="nav-item is-active" data-page="dashboard">
+          <span class="nav-ico" aria-hidden="true">⌂</span>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-page="calendar">
+          <span class="nav-ico" aria-hidden="true">▦</span>
+          <span>Calendar</span>
+        </button>
+        <button type="button" class="nav-item" data-page="mindmap">
+          <span class="nav-ico" aria-hidden="true">☍</span>
+          <span>Mind Map</span>
+        </button>
+
+        <div class="nav-group-label">Today's 2-Hour Session</div>
+        <button type="button" class="nav-item" data-page="learn">
+          <span class="nav-ico" aria-hidden="true">▤</span>
+          <span>Learn</span>
+          <span class="nav-meta" id="navMetaLearn">30m</span>
+        </button>
+        <button type="button" class="nav-item" data-page="watch">
+          <span class="nav-ico" aria-hidden="true">▷</span>
+          <span>Watch</span>
+          <span class="nav-meta" id="navMetaWatch">20m</span>
+        </button>
+        <button type="button" class="nav-item" data-page="practice">
+          <span class="nav-ico" aria-hidden="true">⌘</span>
+          <span>Practice</span>
+          <span class="nav-meta" id="navMetaPractice">50m</span>
+        </button>
+        <button type="button" class="nav-item" data-page="research">
+          <span class="nav-ico" aria-hidden="true">◎</span>
+          <span>Research</span>
+          <span class="nav-meta" id="navMetaResearch">10m</span>
+        </button>
+        <button type="button" class="nav-item" data-page="revision">
+          <span class="nav-ico" aria-hidden="true">↻</span>
+          <span>Revision</span>
+          <span class="nav-meta" id="navMetaRevision">10m</span>
+        </button>
+
+        <div class="nav-group-label">Tracking</div>
+        <button type="button" class="nav-item" data-page="progress">
+          <span class="nav-ico" aria-hidden="true">◔</span>
+          <span>Progress</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle light and dark theme">
+          <span id="themeIcon" aria-hidden="true">☀</span>
+          <span id="themeLabel">Light mode</span>
+        </button>
+        <div class="sidebar-credit">
+          300 days · Free resources<br />
+          <a href="https://github.com/nilbuild/developer-roadmap" target="_blank" rel="noopener noreferrer">developer-roadmap</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Backdrop for mobile drawer -->
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Slim Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation menu">☰</button>
+          <span class="topbar-crumb" id="topbarCrumb">Dashboard</span>
+        </div>
+        <div class="topbar-right">
+          <button class="day-step-btn" id="prevDayTopBtn" type="button" title="Previous day (←)" aria-label="Previous day">←</button>
+          <button class="topbar-day-pill" id="topbarDayPill" type="button" title="Jump to any day (1–300)">Day 001</button>
+          <button class="day-step-btn" id="nextDayTopBtn" type="button" title="Next day (→)" aria-label="Next day">→</button>
+          <button class="btn btn-primary btn-sm" id="resumeTopBtn" type="button">Resume</button>
+        </div>
+      </header>
+
+      <!-- Focused Page Viewport (ONLY ONE page rendered at a time!) -->
+      <main class="page-viewport" id="pageViewport" aria-live="polite">
+        <div class="loading-box">Loading your learning plan…</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Quick navigation">
+    <button type="button" class="mbn-item is-active" data-page="dashboard"><span aria-hidden="true">⌂</span><small>Home</small></button>
+    <button type="button" class="mbn-item" data-page="learn"><span aria-hidden="true">▤</span><small>Learn</small></button>
+    <button type="button" class="mbn-item" data-page="watch"><span aria-hidden="true">▷</span><small>Watch</small></button>
+    <button type="button" class="mbn-item" data-page="practice"><span aria-hidden="true">⌘</span><small>Practice</small></button>
+    <button type="button" class="mbn-item" id="mobileMoreBtn" aria-label="Open full menu"><span aria-hidden="true">☰</span><small>More</small></button>
+  </nav>
+
+  <!-- Jump to Day Modal -->
+  <div id="jumpModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="jumpTitle">
+    <div class="modal-card">
+      <h3 id="jumpTitle">Jump to Day</h3>
+      <p>Enter a lesson number between 1 and 300.</p>
+      <form id="jumpDayForm" class="jump-form">
+        <input id="jumpDayInput" class="cal-search" type="number" min="1" max="300" step="1" placeholder="e.g. 42" required />
+        <div class="modal-actions">
+          <button id="jumpCancelBtn" class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Open Day</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Safe Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle">Reset all progress?</h3>
+      <p>This clears all completed modules, self-checks, and personal study notes stored in this browser. Export a JSON backup first if you want to keep a copy.</p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="btn btn-ghost" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="btn btn-danger" type="button">Reset Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for Progress Import -->
+  <input id="importProgressInput" type="file" accept="application/json" hidden />
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/curriculum-data.js?v=2027.6"></script>
+  <script src="app.js?v=2027.6"></script>
+</body>
+</html>
