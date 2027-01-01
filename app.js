@@ -696,7 +696,12 @@
       return `<div class="page-container-mid"><div class="state-box"><h3>No video assigned</h3><p>Continue to Practice for today's lesson.</p></div></div>`;
     }
     const isTelugu = String(v.language || "").toLowerCase() === "telugu";
-    const thumb = v.video_id ? `https://i.ytimg.com/vi/${encodeURIComponent(v.video_id)}/hqdefault.jpg` : "";
+    const vidId = v.video_id ? encodeURIComponent(v.video_id) : "";
+    const thumb = vidId ? `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg` : "";
+    const isAndroid = /Android/i.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
+    const braveIntentUrl = vidId
+      ? `intent://www.youtube.com/watch?v=${vidId}#Intent;scheme=https;package=com.brave.browser;S.browser_fallback_url=${encodeURIComponent(safeUrl(v.url))};end`
+      : safeUrl(v.url);
 
     return `
       <div class="page-container-mid">
@@ -711,15 +716,17 @@
         </header>
 
         <article class="video-showcase">
-          ${
-            thumb
-              ? `<a class="video-stage" href="${safeUrl(v.url)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${escapeHtml(v.title)}">
-                   <img src="${thumb}" alt="${escapeHtml(v.title)} thumbnail" onerror="this.style.opacity='0.15'" />
-                   <span class="video-play-circle" aria-hidden="true">▶</span>
-                   ${v.duration ? `<span class="video-dur-badge">${escapeHtml(v.duration)}</span>` : ""}
-                 </a>`
-              : ""
-          }
+          <div class="video-stage-wrap" id="videoStageWrap">
+            ${
+              thumb
+                ? `<button type="button" class="video-stage video-stage-btn" data-play-embed="${vidId}" data-play-title="${escapeHtml(v.title)}" aria-label="Play ${escapeHtml(v.title)} here">
+                     <img src="${thumb}" alt="${escapeHtml(v.title)} thumbnail" onerror="this.style.opacity='0.15'" />
+                     <span class="video-play-circle" aria-hidden="true">▶</span>
+                     ${v.duration ? `<span class="video-dur-badge">${escapeHtml(v.duration)}</span>` : ""}
+                   </button>`
+                : ""
+            }
+          </div>
           <div class="video-info">
             <div class="video-meta-badges">
               <span class="badge ${isTelugu ? "badge-telugu" : "badge-english"}">${isTelugu ? "Telugu" : "English"}</span>
@@ -728,7 +735,23 @@
             </div>
             <h2>${escapeHtml(v.title)}</h2>
             <div class="video-channel">Channel: <strong>${escapeHtml(v.channel)}</strong>${v.duration ? ` · Duration: <strong>${escapeHtml(v.duration)}</strong>` : ""}</div>
-            <a class="btn btn-primary btn-lg" href="${safeUrl(v.url)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+            <div class="watch-actions-row">
+              ${
+                vidId
+                  ? `<button type="button" class="btn btn-primary btn-lg" data-play-embed="${vidId}" data-play-title="${escapeHtml(v.title)}">▶ Play Here</button>`
+                  : ""
+              }
+              ${
+                isAndroid && vidId
+                  ? `<a class="btn btn-brave btn-lg" href="${braveIntentUrl}">Open in Brave ↗</a>`
+                  : `<button type="button" class="btn btn-brave btn-lg" data-copy-url="${safeUrl(v.url)}">Copy Link for Brave</button>`
+              }
+              <a class="btn btn-ghost btn-lg" href="${safeUrl(v.url)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+            </div>
+            <div class="brave-tip">
+              <strong>Ad-free tip:</strong> Open this calendar inside <a href="https://brave.com/" target="_blank" rel="noopener noreferrer">Brave Browser</a> (desktop or mobile) — Brave Shields blocks YouTube ads automatically, including inside <em>Play Here</em>.
+              <span class="brave-tip-sub">(Regular browsers like Chrome don't allow websites to auto-launch Brave on desktop, so use <em>Copy Link for Brave</em> or switch your browser to Brave.)</span>
+            </div>
           </div>
         </article>
 
@@ -1508,6 +1531,24 @@
       if (copyBtn) {
         const srcEl = qs(copyBtn.getAttribute("data-copy-src"));
         if (srcEl) copyText(srcEl.textContent || "", "Code");
+        return;
+      }
+
+      const copyUrlBtn = e.target.closest("[data-copy-url]");
+      if (copyUrlBtn) {
+        copyText(copyUrlBtn.getAttribute("data-copy-url") || "", "Brave YouTube link");
+        return;
+      }
+
+      const playBtn = e.target.closest("[data-play-embed]");
+      if (playBtn) {
+        const vidId = playBtn.getAttribute("data-play-embed");
+        const title = playBtn.getAttribute("data-play-title") || "YouTube tutorial";
+        const wrap = qs("videoStageWrap");
+        if (wrap && vidId) {
+          wrap.innerHTML = `<iframe class="video-embed-frame" src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&rel=0&modestbranding=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+          showToast("Playing inline (privacy-enhanced player).");
+        }
         return;
       }
 
